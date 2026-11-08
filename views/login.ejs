@@ -1,0 +1,18 @@
+<%- include('partials/head', { title: 'ورود' }) %>
+<div class="login card">
+  <h1>🔐 ورود به سامانه</h1>
+  <p class="muted small center">نام کاربری و رمز عبور را از واحد امنیت دریافت کنید.</p>
+  <% if (locals.insecure) { %><div class="flash warn">این سامانه فقط با HTTPS کار می‌کند. آدرس را با <b class="ltr">https://</b> باز کنید، وگرنه ورود انجام نمی‌شود.</div><% } %>
+  <% if (locals.error) { %><div class="flash bad"><%= error %></div><% } %>
+  <form method="post" action="/login">
+    <input type="hidden" name="_lt" value="<%= lt %>">
+    <label for="username">نام کاربری</label>
+    <input class="ltr" type="text" id="username" name="username" required value="<%= locals.username || '' %>" <%= locals.username ? '' : 'autofocus' %>
+           autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
+    <label for="password">رمز عبور</label>
+    <input class="ltr" type="password" id="password" name="password" required <%= locals.username ? 'autofocus' : '' %> autocomplete="current-password">
+    <label class="chk"><input type="checkbox" data-showpw> نمایش رمز</label>
+    <p><button class="btn block">ورود</button></p>
+  </form>
+</div>
+<%- include('partials/foot') %>

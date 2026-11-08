@@ -1,0 +1,52 @@
+<%- include('../partials/head', { title: 'کاربران' }) %>
+<h1>کاربران سامانه</h1>
+<p class="muted small">همهٔ حساب‌های ورود را اینجا می‌سازید و مدیریت می‌کنید: مدیر، کارشناس امنیت، ناظر، کارمند و هر نقش دلخواه. هر حساب می‌تواند به یک پروفایل کارمند متصل باشد.</p>
+<div class="card table-wrap">
+  <table>
+    <tr><th>نام کاربری</th><th>نام</th><th>نقش</th><th>کارمند مرتبط</th><th>آخرین ورود</th><th>وضعیت</th><th></th></tr>
+    <% rows.forEach(function (u) { %>
+    <tr>
+      <td class="ltr"><%= u.username %></td><td><%= u.full_name || '—' %></td>
+      <td><span class="badge info"><%= u.role_name %></span></td>
+      <td><% if (u.employee_id) { %><a href="/admin/employees/<%= u.employee_id %>"><%= u.employee_name %></a><% } else { %>—<% } %></td>
+      <td><%= jdate(u.last_login) %></td>
+      <td><% if (u.active) { %><span class="badge ok">فعال</span><% } else { %><span class="badge bad">مسدود</span><% } %><% if (u.must_change) { %> <span class="badge warn">رمز موقت</span><% } %></td>
+      <td><a class="btn sec sm" href="/admin/users/<%= u.id %>">ویرایش</a></td>
+    </tr>
+    <% }) %>
+  </table>
+</div>
+<div class="card">
+  <h2>ساخت کاربر جدید</h2>
+  <% if (error) { %><div class="flash bad"><%= error %></div><% } %>
+  <form method="post" action="/admin/users" autocomplete="off">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="grid g2">
+      <div><label>نام کاربری * <span class="small">(انگلیسی/عدد/نقطه/خط‌تیره/زیرخط)</span></label>
+        <input class="ltr" type="text" name="username" required maxlength="32" value="<%= f.username || '' %>"></div>
+      <div><label>نام نمایشی</label><input type="text" name="full_name" maxlength="100" value="<%= f.full_name || '' %>"></div>
+      <div><label>نقش *</label>
+        <select name="role_id" required>
+          <% roles.forEach(function (r) { %><option value="<%= r.id %>" <%= String(f.role_id) === String(r.id) ? 'selected' : '' %>><%= r.name %></option><% }) %>
+        </select></div>
+      <div><label>رمز موقت (اختیاری؛ خالی = تصادفی)</label><input class="ltr" type="text" name="password" autocomplete="off"></div>
+    </div>
+    <fieldset class="permgroup">
+      <legend>اتصال به پروفایل کارمند (برای نقش «کارمند» الزامی است)</legend>
+      <label>کارمند موجود (بدون حساب)</label>
+      <select name="employee_id">
+        <option value="">— بدون اتصال —</option>
+        <% employees.forEach(function (e) { %><option value="<%= e.id %>" <%= String(f.employee_id) === String(e.id) ? 'selected' : '' %>><%= e.full_name %> (<%= e.personnel_code %>)</option><% }) %>
+      </select>
+      <p class="muted small">یا اگر در فهرست نیست، کارمند جدید را همین‌جا ثبت کنید:</p>
+      <div class="grid g2">
+        <div><label>کد پرسنلی</label><input type="text" name="new_code" maxlength="30" value="<%= f.new_code || '' %>"></div>
+        <div><label>نام کامل</label><input type="text" name="new_name" maxlength="100" value="<%= f.new_name || '' %>"></div>
+        <div><label>واحد</label><input type="text" name="new_dept" maxlength="100" value="<%= f.new_dept || '' %>"></div>
+        <div><label>سمت</label><input type="text" name="new_title" maxlength="100" value="<%= f.new_title || '' %>"></div>
+      </div>
+    </fieldset>
+    <p><button class="btn">ساخت کاربر</button></p>
+  </form>
+</div>
+<%- include('../partials/foot') %>

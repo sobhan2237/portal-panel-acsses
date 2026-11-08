@@ -1,0 +1,17 @@
+<%- include('../partials/head', { title: 'کارمند جدید' }) %>
+<h1>ثبت کارمند جدید</h1>
+<div class="card narrow">
+  <% if (error) { %><div class="flash bad"><%= error %></div><% } %>
+  <form method="post" action="/admin/employees/new">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label>کد پرسنلی *</label><input type="text" name="personnel_code" value="<%= f.personnel_code || '' %>" required maxlength="30">
+    <label>نام و نام خانوادگی *</label><input type="text" name="full_name" value="<%= f.full_name || '' %>" required maxlength="100">
+    <label>واحد / دپارتمان</label><input type="text" name="department" value="<%= f.department || '' %>" maxlength="100">
+    <label>سمت</label><input type="text" name="job_title" value="<%= f.job_title || '' %>" maxlength="100">
+    <label>ایمیل</label><input class="ltr" type="email" name="email" value="<%= f.email || '' %>" maxlength="120">
+    <label>تلفن</label><input class="ltr" type="text" name="phone" value="<%= f.phone || '' %>" maxlength="30">
+    <label>یادداشت</label><textarea name="notes" maxlength="500"><%= f.notes || '' %></textarea>
+    <p><button class="btn">ثبت و ادامه</button> <a class="btn sec" href="/admin/employees">انصراف</a></p>
+  </form>
+</div>
+<%- include('../partials/foot') %>

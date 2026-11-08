@@ -1,0 +1,37 @@
+<%- include('partials/head', { title: 'دسترسی‌های من' }) %>
+<% if (!emp) { %>
+<div class="card"><h1>دسترسی‌های من</h1><p class="muted">این حساب به پروفایل کارمندی متصل نیست.</p></div>
+<% } else { %>
+<h1>سلام <%= emp.full_name %></h1>
+<div class="card">
+  <dl class="kv">
+    <dt>کد پرسنلی</dt><dd><%= emp.personnel_code %></dd>
+    <dt>واحد</dt><dd><%= emp.department || '—' %></dd>
+    <dt>سمت</dt><dd><%= emp.job_title || '—' %></dd>
+  </dl>
+</div>
+<div class="card">
+  <h2>دسترسی‌های فعلی من</h2>
+  <% if (grants.length) { %>
+  <div class="table-wrap"><table>
+    <tr><th>منبع</th><th>دسته</th><th>سطح</th><th>تاریخ اعطا</th></tr>
+    <% grants.forEach(function (g) { %>
+    <tr><td><%= g.resource_name %></td><td><%= g.category || '—' %></td><td><span class="badge ok"><%= g.level_name %></span></td><td><%= jdate(g.granted_at) %></td></tr>
+    <% }) %>
+  </table></div>
+  <% } else { %><p class="muted">هنوز دسترسی‌ای برای شما ثبت نشده است.</p><% } %>
+</div>
+<div class="card">
+  <div class="row between"><h2>تیکت‌های من</h2><a class="btn" href="/tickets/new">+ درخواست دسترسی جدید</a></div>
+  <% if (tickets.length) { %>
+  <div class="table-wrap"><table>
+    <tr><th>#</th><th>منبع</th><th>سطح درخواستی</th><th>وضعیت</th><th>تاریخ</th></tr>
+    <% tickets.forEach(function (t) { %>
+    <tr><td><a href="/tickets/<%= t.id %>"><%= t.id %></a></td><td><%= t.resource_name %></td><td><%= t.level_name %></td>
+      <td><%- include('partials/tbadge', { status: t.status }) %></td><td><%= jdate(t.created_at) %></td></tr>
+    <% }) %>
+  </table></div>
+  <% } else { %><p class="muted">تیکتی ثبت نکرده‌اید.</p><% } %>
+</div>
+<% } %>
+<%- include('partials/foot') %>

@@ -1,0 +1,41 @@
+<%- include('partials/head', { title: 'تیکت ' + t.id }) %>
+<h1>تیکت #<%= t.id %> <%- include('partials/tbadge', { status: t.status }) %></h1>
+<div class="card">
+  <dl class="kv">
+    <dt>درخواست‌کننده</dt><dd><%= t.full_name %> (<%= t.personnel_code %>)<%= t.department ? ' — ' + t.department : '' %></dd>
+    <dt>منبع</dt><dd><%= t.resource_name %></dd>
+    <dt>سطح درخواستی</dt><dd><%= t.level_name %></dd>
+    <dt>تاریخ ثبت</dt><dd><%= jdate(t.created_at) %></dd>
+    <dt>توضیح</dt><dd class="pre"><%= t.justification %></dd>
+    <% if (t.status !== 'open') { %>
+    <dt>نتیجه</dt><dd><%= jdate(t.decided_at) %> توسط <%= t.decided_by %></dd>
+    <dt>پاسخ</dt><dd class="pre"><%= t.admin_comment || '—' %></dd>
+    <% } %>
+  </dl>
+</div>
+
+<% if (t.status === 'open' && can('tickets.decide')) { %>
+<div class="card">
+  <h2>تصمیم‌گیری</h2>
+  <form method="post" action="/admin/tickets/<%= t.id %>/decide">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label>سطحی که اعطا می‌شود</label>
+    <select name="level_id">
+      <% levels.forEach(function (l) { %><option value="<%= l.id %>" <%= l.id === t.level_id ? 'selected' : '' %>><%= l.name %></option><% }) %>
+    </select>
+    <label>توضیح / دلیل (برای رد الزامی است)</label>
+    <textarea name="comment" maxlength="500"></textarea>
+    <p class="row">
+      <button class="btn" name="action" value="approve">تأیید و اعطای دسترسی</button>
+      <button class="btn danger" name="action" value="reject">رد درخواست</button>
+    </p>
+  </form>
+</div>
+<% } %>
+<% if (t.status === 'open' && t.user_id === user.id) { %>
+<form method="post" action="/tickets/<%= t.id %>/cancel" data-confirm="تیکت لغو شود؟">
+  <input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn danger sm">لغو تیکت</button>
+</form>
+<% } %>
+<p><a href="<%= can('tickets.view') ? '/admin/tickets' : '/me' %>">← بازگشت</a></p>
+<%- include('partials/foot') %>

@@ -1,0 +1,27 @@
+<%- include('partials/head', { title: 'حساب من' }) %>
+<div class="login card">
+  <h1>حساب من</h1>
+  <% if (force) { %><div class="flash warn">شما با رمز موقت وارد شده‌اید. برای ادامه یک رمز جدید انتخاب کنید (رمز فعلی را دوباره نیاز ندارید).</div><% } %>
+  <% if (locals.error) { %><div class="flash bad"><%= error %></div><% } %>
+  <form method="post" action="/account">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label>نام کاربری</label>
+    <% if (user.role_key === 'employee') { %>
+      <input class="ltr" type="text" value="<%= user.username %>" disabled autocomplete="off">
+    <% } else { %>
+      <input class="ltr" type="text" name="username" value="<%= user.username %>" required maxlength="32" autocomplete="username" autocapitalize="none" spellcheck="false">
+    <% } %>
+    <% if (!force) { %>
+    <label>رمز فعلی</label><input class="ltr" type="password" name="current" required autocomplete="current-password">
+    <% } %>
+    <label>رمز جدید <span class="small">(حداقل ۱۰ کاراکتر انگلیسی، شامل حرف و عدد<%= force ? '' : ' — اگر نمی‌خواهید عوض شود خالی بگذارید' %>)</span></label>
+    <input class="ltr" type="password" name="new" minlength="10" autocomplete="new-password" <%= force ? 'required' : '' %>>
+    <label>تکرار رمز جدید</label><input class="ltr" type="password" name="repeat" minlength="10" autocomplete="new-password" <%= force ? 'required' : '' %>>
+    <label class="chk"><input type="checkbox" data-showpw> نمایش رمزها</label>
+    <p><button class="btn block">ذخیره</button></p>
+  </form>
+  <% if (force) { %>
+  <form method="post" action="/logout"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn sec sm">خروج</button></form>
+  <% } %>
+</div>
+<%- include('partials/foot') %>

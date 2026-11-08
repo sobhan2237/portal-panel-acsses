@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= locals.title || '' %> | سامانه دسترسی پرسنل</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<% if (user && !user.must_change) { %>
+<header class="top">
+  <span class="brand">🔐 سامانه دسترسی پرسنل</span>
+  <nav>
+    <% if (can('dashboard.view')) { %><a href="/admin">داشبورد</a><% } %>
+    <% if (can('employees.view')) { %><a href="/admin/employees">کارمندان</a><% } %>
+    <% if (can('tickets.view')) { %><a href="/admin/tickets">تیکت‌ها</a><% } %>
+    <% if (can('catalog.manage')) { %><a href="/admin/resources">منابع</a><a href="/admin/levels">سطوح دسترسی</a><% } %>
+    <% if (can('users.manage')) { %><a href="/admin/users">کاربران</a><% } %>
+    <% if (can('roles.manage')) { %><a href="/admin/roles">نقش‌ها</a><% } %>
+    <% if (can('audit.view')) { %><a href="/admin/audit">گزارش رویدادها</a><% } %>
+    <% if (user.employee_id) { %><a href="/me">دسترسی‌های من</a><a href="/tickets/new">درخواست دسترسی</a><% } %>
+  </nav>
+  <div class="who">
+    <span><%= user.username %> · <%= user.role_name %></span>
+    <a href="/account">حساب من</a>
+    <form method="post" action="/logout" class="inline"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn sec sm">خروج</button></form>
+  </div>
+</header>
+<% } %>
+<main class="wrap">
+<% takeFlash().forEach(function (f) { %><div class="flash <%= f[0] %>"><%= f[1] %></div><% }) %>

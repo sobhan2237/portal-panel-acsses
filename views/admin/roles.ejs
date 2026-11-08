@@ -1,0 +1,24 @@
+<%- include('../partials/head', { title: 'نقش‌ها' }) %>
+<h1>نقش‌ها و مجوزهای سامانه</h1>
+<p class="muted small">نقش‌ها مشخص می‌کنند هر کاربر <b>در خود این سامانه</b> چه کاری می‌تواند بکند. این بخش جدا از «سطوح دسترسی منابع» است. مدیریت کاربران و نقش‌ها فقط در اختیار نقش «مدیر سامانه» است.</p>
+<div class="card table-wrap"><table>
+  <tr><th>نقش</th><th>توضیح</th><th>مجوزها</th><th>کاربران</th><th></th></tr>
+  <% rows.forEach(function (r) { %>
+  <tr><td><%= r.name %> <% if (r.is_system) { %><span class="badge muted">سیستمی</span><% } %></td><td><%= r.description || '—' %></td>
+    <td><%= r.perms.includes('*') ? 'همهٔ مجوزها' : r.perms.length + ' مجوز' %></td><td><%= r.users %></td>
+    <td><a class="btn sec sm" href="/admin/roles/<%= r.id %>"><%= r.is_system ? 'مشاهده' : 'ویرایش' %></a></td></tr>
+  <% }) %>
+</table></div>
+<div class="card">
+  <h2>ساخت نقش جدید</h2>
+  <form method="post" action="/admin/roles">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="grid g2">
+      <div><label>نام نقش *</label><input type="text" name="name" required maxlength="60"></div>
+      <div><label>توضیح</label><input type="text" name="description" maxlength="200"></div>
+    </div>
+    <%- include('../partials/perm_checks', { selected: [] }) %>
+    <p><button class="btn">ساخت نقش</button></p>
+  </form>
+</div>
+<%- include('../partials/foot') %>

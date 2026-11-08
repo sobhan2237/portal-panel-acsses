@@ -1,0 +1,46 @@
+<%- include('../partials/head', { title: u.username }) %>
+<div class="row between"><h1>ویرایش کاربر <span class="ltr"><%= u.username %></span></h1><a href="/admin/users">← فهرست کاربران</a></div>
+<div class="grid g2">
+  <div class="card">
+    <h2>مشخصات و نقش</h2>
+    <% if (locked) { %><div class="flash warn">این حساب به‌دلیل تلاش‌های ناموفق موقتاً قفل است.</div><% } %>
+    <form method="post" action="/admin/users/<%= u.id %>" autocomplete="off">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <label>نام کاربری</label><input class="ltr" type="text" name="username" value="<%= u.username %>" required maxlength="32">
+      <label>نام نمایشی</label><input type="text" name="full_name" value="<%= u.full_name %>" maxlength="100">
+      <label>نقش</label>
+      <select name="role_id">
+        <% roles.forEach(function (r) { %><option value="<%= r.id %>" <%= r.id === u.role_id ? 'selected' : '' %>><%= r.name %></option><% }) %>
+      </select>
+      <label>کارمند مرتبط</label>
+      <select name="employee_id">
+        <option value="">— بدون اتصال —</option>
+        <% if (u.employee_id) { %><option value="<%= u.employee_id %>" selected><%= u.employee_name %> (فعلی)</option><% } %>
+        <% employees.forEach(function (e) { %><option value="<%= e.id %>"><%= e.full_name %> (<%= e.personnel_code %>)</option><% }) %>
+      </select>
+      <label class="chk"><input type="checkbox" name="active" <%= u.active ? 'checked' : '' %>> حساب فعال است</label>
+      <label class="chk"><input type="checkbox" name="must_change" <%= u.must_change ? 'checked' : '' %>> در ورود بعدی باید رمز را تغییر دهد</label>
+      <% if (locked) { %><label class="chk"><input type="checkbox" name="unlock"> باز کردن قفل حساب</label><% } %>
+      <p><button class="btn">ذخیره</button></p>
+    </form>
+  </div>
+  <div>
+    <div class="card">
+      <h2>ریست رمز عبور</h2>
+      <form method="post" action="/admin/users/<%= u.id %>/reset" autocomplete="off" data-confirm="رمز فعلی باطل و کاربر موظف به تغییر رمز می‌شود. ادامه می‌دهید؟">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <label>رمز جدید (اختیاری؛ خالی = تصادفی)</label><input class="ltr" type="text" name="password" autocomplete="off">
+        <p><button class="btn sec">ریست رمز</button></p>
+      </form>
+    </div>
+    <% if (!u.employee_id && u.id !== user.id) { %>
+    <div class="card">
+      <h2>حذف کاربر</h2>
+      <form method="post" action="/admin/users/<%= u.id %>/delete" data-confirm="این کاربر برای همیشه حذف شود؟">
+        <input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn danger sm">حذف کاربر</button>
+      </form>
+    </div>
+    <% } %>
+  </div>
+</div>
+<%- include('../partials/foot') %>

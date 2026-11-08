@@ -1,0 +1,28 @@
+<%- include('../partials/head', { title: 'سطوح دسترسی' }) %>
+<h1>سطوح دسترسی منابع</h1>
+<p class="muted small">این فهرست مستقل از «نقش‌های سامانه» است: سطوح مشخص می‌کنند کارمند روی هر سیستم (VPN، سرور فایل و ...) چه اختیاری دارد؛ هر منبع از بین این سطوح، سطوح پشتیبانی‌شدهٔ خودش را برمی‌گزیند. «رتبه» برای مقایسهٔ بالاتر/پایین‌تر بودن سطوح است.</p>
+<div class="card">
+  <h2>افزودن سطح</h2>
+  <form method="post" action="/admin/levels" class="grid g2">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div><label>نام سطح *</label><input type="text" name="name" required maxlength="40"></div>
+    <div><label>رتبه (۱ تا ۹۹؛ بزرگ‌تر = اختیار بیشتر)</label><input class="ltr" type="text" name="rank" value="1"></div>
+    <div><label>توضیح</label><input type="text" name="description" maxlength="200"></div>
+    <div><button class="btn">افزودن</button></div>
+  </form>
+</div>
+<% rows.forEach(function (l) { %>
+<details>
+  <summary><%= l.name %> <span class="muted small">— رتبه <%= l.rank %> — در <%= l.resources %> منبع — <%= l.grants %> دسترسی فعال</span>
+    <% if (!l.active) { %><span class="badge muted">غیرفعال</span><% } %></summary>
+  <form method="post" action="/admin/levels/<%= l.id %>" class="grid g2">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div><label>نام</label><input type="text" name="name" value="<%= l.name %>" required></div>
+    <div><label>رتبه</label><input class="ltr" type="text" name="rank" value="<%= l.rank %>"></div>
+    <div><label>توضیح</label><input type="text" name="description" value="<%= l.description %>"></div>
+    <div><label class="chk"><input type="checkbox" name="active" <%= l.active ? 'checked' : '' %>> فعال (قابل انتخاب)</label></div>
+    <div><button class="btn sm">ذخیره</button></div>
+  </form>
+</details>
+<% }) %>
+<%- include('../partials/foot') %>

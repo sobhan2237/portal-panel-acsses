@@ -1,0 +1,44 @@
+<%- include('../partials/head', { title: 'کارمندان' }) %>
+<div class="row between"><h1>کارمندان</h1>
+  <% if (can('employees.edit')) { %><a class="btn" href="/admin/employees/new">+ کارمند جدید</a><% } %></div>
+<div class="card">
+  <form method="get" class="row">
+    <input class="mw320" type="search" name="q" value="<%= q %>" placeholder="جستجو: نام، کد پرسنلی یا واحد">
+    <select class="mw160" name="status">
+      <option value="">همهٔ وضعیت‌ها</option>
+      <option value="active" <%= st === 'active' ? 'selected' : '' %>>فعال</option>
+      <option value="inactive" <%= st === 'inactive' ? 'selected' : '' %>>غیرفعال</option>
+    </select>
+    <button class="btn sec">فیلتر</button>
+  </form>
+</div>
+<div class="card table-wrap">
+  <table>
+    <tr><th>کد</th><th>نام</th><th>واحد</th><th>سمت</th><th>حساب کاربری</th><th>دسترسی‌ها</th><th>وضعیت</th></tr>
+    <% rows.forEach(function (e) { %>
+    <tr>
+      <td><%= e.personnel_code %></td>
+      <td><a href="/admin/employees/<%= e.id %>"><%= e.full_name %></a></td>
+      <td><%= e.department || '—' %></td><td><%= e.job_title || '—' %></td>
+      <td><% if (e.username) { %><span class="ltr"><%= e.username %></span><% if (!e.user_active) { %> <span class="badge bad">مسدود</span><% } %><% } else { %><span class="muted">ندارد</span><% } %></td>
+      <td><%= e.grant_count %></td>
+      <td><% if (e.status === 'active') { %><span class="badge ok">فعال</span><% } else { %><span class="badge muted">غیرفعال</span><% } %></td>
+    </tr>
+    <% }) %>
+    <% if (!rows.length) { %><tr><td colspan="7" class="muted">موردی یافت نشد.</td></tr><% } %>
+  </table>
+</div>
+<% if (can('employees.edit')) { %>
+<div class="card">
+  <h2>ورود گروهی از CSV</h2>
+  <p class="muted small">ستون‌ها: personnel_code, full_name, department, job_title, email, phone (UTF-8). ردیف‌های تکراری نادیده گرفته می‌شوند. <a href="/admin/employees/sample.csv">دانلود نمونه</a></p>
+  <form method="post" action="/admin/employees/import">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label>انتخاب فایل (محتوا در کادر زیر قرار می‌گیرد) یا مستقیم بچسبانید</label>
+    <input class="mw340" type="file" id="csvfile" accept=".csv,text/csv">
+    <textarea class="ltr csvbox" id="csvtext" name="csv" required></textarea>
+    <p><button class="btn">ورود اطلاعات</button></p>
+  </form>
+</div>
+<% } %>
+<%- include('../partials/foot') %>

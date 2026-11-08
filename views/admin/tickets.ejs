@@ -1,0 +1,19 @@
+<%- include('../partials/head', { title: 'تیکت‌ها' }) %>
+<h1>تیکت‌های درخواست دسترسی</h1>
+<p class="tabs row">
+  <a href="/admin/tickets?status=open" class="<%= st === 'open' ? 'on' : '' %>">در انتظار</a>
+  <a href="/admin/tickets?status=approved" class="<%= st === 'approved' ? 'on' : '' %>">تأیید شده</a>
+  <a href="/admin/tickets?status=rejected" class="<%= st === 'rejected' ? 'on' : '' %>">رد شده</a>
+  <a href="/admin/tickets?status=cancelled" class="<%= st === 'cancelled' ? 'on' : '' %>">لغو شده</a>
+  <a href="/admin/tickets?status=all" class="<%= st === 'all' ? 'on' : '' %>">همه</a>
+</p>
+<div class="card table-wrap"><table>
+  <tr><th>#</th><th>کارمند</th><th>واحد</th><th>منبع</th><th>سطح</th><th>وضعیت</th><th>تاریخ</th><th></th></tr>
+  <% rows.forEach(function (t) { %>
+  <tr><td><%= t.id %></td><td><%= t.full_name %></td><td><%= t.department || '—' %></td><td><%= t.resource_name %></td>
+    <td><%= t.level_name %></td><td><%- include('../partials/tbadge', { status: t.status }) %></td><td><%= jdate(t.created_at) %></td>
+    <td><a class="btn sec sm" href="/tickets/<%= t.id %>"><%= t.status === 'open' ? 'بررسی' : 'مشاهده' %></a></td></tr>
+  <% }) %>
+  <% if (!rows.length) { %><tr><td colspan="8" class="muted">تیکتی وجود ندارد.</td></tr><% } %>
+</table></div>
+<%- include('../partials/foot') %>

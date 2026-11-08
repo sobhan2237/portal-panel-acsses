@@ -1,0 +1,20 @@
+{
+  "name": "access-portal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "سامانه احراز و مدیریت دسترسی پرسنل",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test \"test/**/*.test.js\""
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "helmet": "^8.3.0"
+  }
+}

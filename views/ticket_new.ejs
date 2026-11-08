@@ -1,0 +1,20 @@
+<%- include('partials/head', { title: 'درخواست دسترسی' }) %>
+<h1>ثبت درخواست دسترسی</h1>
+<div class="card narrow">
+  <% if (locals.error) { %><div class="flash bad"><%= error %></div><% } %>
+  <form method="post" action="/tickets/new">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label for="resource_id">منبع / سیستم</label>
+    <select id="resource_id" name="resource_id" required>
+      <% resources.forEach(function (r) { %>
+      <option value="<%= r.id %>" data-levels="<%= JSON.stringify(r.levels) %>" <%= String(body.resource_id) === String(r.id) ? 'selected' : '' %>><%= r.name %><%= r.category ? ' — ' + r.category : '' %></option>
+      <% }) %>
+    </select>
+    <label for="level_id">سطح دسترسی مورد نیاز</label>
+    <select id="level_id" name="level_id" data-selected="<%= body.level_id || '' %>" required></select>
+    <label for="justification">دلیل و توضیح درخواست</label>
+    <textarea id="justification" name="justification" required minlength="10" maxlength="1000"><%= body.justification || '' %></textarea>
+    <p><button class="btn">ثبت تیکت</button> <a class="btn sec" href="/">انصراف</a></p>
+  </form>
+</div>
+<%- include('partials/foot') %>

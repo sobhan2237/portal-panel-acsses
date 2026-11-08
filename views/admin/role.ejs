@@ -1,0 +1,31 @@
+<%- include('../partials/head', { title: r.name }) %>
+<div class="row between"><h1>نقش: <%= r.name %> <% if (r.is_system) { %><span class="badge muted">سیستمی</span><% } %></h1><a href="/admin/roles">← فهرست نقش‌ها</a></div>
+<div class="card">
+  <% if (r.key === 'admin') { %>
+    <p>نقش «مدیر سامانه» همهٔ مجوزها را دارد و قابل ویرایش یا حذف نیست.</p>
+  <% } else if (r.is_system) { %>
+    <p>نقش «کارمند» هیچ مجوز مدیریتی ندارد؛ فقط دسترسی‌های خود را می‌بیند و تیکت ثبت می‌کند. این نقش قابل ویرایش نیست.</p>
+  <% } else { %>
+  <form method="post" action="/admin/roles/<%= r.id %>">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="grid g2">
+      <div><label>نام نقش</label><input type="text" name="name" value="<%= r.name %>" required maxlength="60"></div>
+      <div><label>توضیح</label><input type="text" name="description" value="<%= r.description %>" maxlength="200"></div>
+    </div>
+    <%- include('../partials/perm_checks', { selected: selected }) %>
+    <p><button class="btn">ذخیرهٔ نقش</button></p>
+  </form>
+  <% } %>
+</div>
+<div class="card">
+  <h2>کاربران این نقش (<%= users.length %>)</h2>
+  <% if (users.length) { %>
+    <p><% users.forEach(function (u) { %><a class="badge info" href="/admin/users/<%= u.id %>"><%= u.username %></a> <% }) %></p>
+  <% } else { %><p class="muted">کاربری با این نقش وجود ندارد.</p><% } %>
+</div>
+<% if (!r.is_system) { %>
+<form method="post" action="/admin/roles/<%= r.id %>/delete" data-confirm="نقش حذف شود؟">
+  <input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn danger sm">حذف نقش</button>
+</form>
+<% } %>
+<%- include('../partials/foot') %>

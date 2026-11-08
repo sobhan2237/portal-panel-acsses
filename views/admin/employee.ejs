@@ -1,0 +1,107 @@
+<%- include('../partials/head', { title: emp.full_name }) %>
+<% const canEdit = can('employees.edit'), canAccess = can('access.edit'), canAcc = can('accounts.manage'); %>
+<div class="row between">
+  <h1><%= emp.full_name %> <% if (emp.status === 'active') { %><span class="badge ok">فعال</span><% } else { %><span class="badge muted">غیرفعال</span><% } %></h1>
+  <a href="/admin/employees">← فهرست کارمندان</a>
+</div>
+
+<div class="grid g2">
+  <div class="card">
+    <h2>اطلاعات کارمند</h2>
+    <form method="post" action="/admin/employees/<%= emp.id %>/edit">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <fieldset class="plain" <%= canEdit ? '' : 'disabled' %>>
+      <label>کد پرسنلی</label><input type="text" name="personnel_code" value="<%= emp.personnel_code %>" required>
+      <label>نام کامل</label><input type="text" name="full_name" value="<%= emp.full_name %>" required>
+      <label>واحد</label><input type="text" name="department" value="<%= emp.department %>">
+      <label>سمت</label><input type="text" name="job_title" value="<%= emp.job_title %>">
+      <label>ایمیل</label><input class="ltr" type="email" name="email" value="<%= emp.email %>">
+      <label>تلفن</label><input class="ltr" type="text" name="phone" value="<%= emp.phone %>">
+      <label>یادداشت</label><textarea name="notes"><%= emp.notes %></textarea>
+      <% if (canEdit) { %><p><button class="btn">ذخیرهٔ اطلاعات</button></p><% } %>
+      </fieldset>
+    </form>
+  </div>
+
+  <div>
+    <div class="card">
+      <h2>حساب کاربری</h2>
+      <% if (account) { %>
+        <dl class="kv">
+          <dt>نام کاربری</dt><dd class="ltr"><%= account.username %></dd>
+          <dt>نقش</dt><dd><span class="badge info"><%= account.role_name %></span></dd>
+          <dt>وضعیت</dt><dd><% if (account.active) { %><span class="badge ok">فعال</span><% } else { %><span class="badge bad">مسدود</span><% } %>
+            <% if (account.must_change) { %><span class="badge warn">رمز موقت</span><% } %></dd>
+          <dt>آخرین ورود</dt><dd><%= jdate(account.last_login) %></dd>
+        </dl>
+        <% if (canAcc) { %>
+        <form method="post" action="/admin/employees/<%= emp.id %>/account" data-confirm="رمز جدید ساخته و رمز قبلی باطل شود؟">
+          <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="action" value="reset">
+          <button class="btn sec sm">ریست رمز (ساخت رمز جدید)</button>
+        </form>
+        <form method="post" action="/admin/employees/<%= emp.id %>/account" class="mt">
+          <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="action" value="toggle">
+          <button class="btn sec sm"><%= account.active ? 'مسدودسازی حساب' : 'فعال‌سازی حساب' %></button>
+        </form>
+        <% } %>
+      <% } else if (emp.status === 'active' && canAcc) { %>
+        <p class="muted small">این کارمند هنوز حساب ورود ندارد. اگر رمز خالی بماند، رمز تصادفی ساخته می‌شود.</p>
+        <form method="post" action="/admin/employees/<%= emp.id %>/account">
+          <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="action" value="create">
+          <label>نام کاربری</label><input class="ltr" type="text" name="username" value="<%= emp.personnel_code %>" required maxlength="32">
+          <label>رمز عبور موقت (اختیاری)</label><input class="ltr" type="text" name="password" autocomplete="off">
+          <p><button class="btn">ساخت حساب کاربری</button></p>
+        </form>
+      <% } else { %><p class="muted">حساب کاربری ندارد.</p><% } %>
+    </div>
+
+    <% if (canEdit) { %>
+    <div class="card">
+      <h2>وضعیت کارمند</h2>
+      <% if (emp.status === 'active') { %>
+      <form method="post" action="/admin/employees/<%= emp.id %>/status" data-confirm="حساب مسدود و تمام دسترسی‌ها لغو می‌شود. ادامه می‌دهید؟">
+        <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="action" value="offboard">
+        <button class="btn danger sm">خروج کارمند (غیرفعال‌سازی + لغو همهٔ دسترسی‌ها)</button>
+      </form>
+      <% } else { %>
+      <form method="post" action="/admin/employees/<%= emp.id %>/status">
+        <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="action" value="reactivate">
+        <button class="btn sec sm">فعال‌سازی مجدد</button>
+      </form>
+      <% } %>
+    </div>
+    <% } %>
+  </div>
+</div>
+
+<div class="card">
+  <h2>فرم سطح دسترسی</h2>
+  <form method="post" action="/admin/employees/<%= emp.id %>/access">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="table-wrap"><table>
+      <tr><th>منبع</th><th>دسته</th><th class="w220">سطح دسترسی</th></tr>
+      <% resources.forEach(function (r) { const opts = levels[r.id] || []; %>
+      <tr><td><%= r.name %></td><td><%= r.category || '—' %></td>
+        <td><select name="level_<%= r.id %>" <%= (canAccess && emp.status === 'active') ? '' : 'disabled' %>>
+          <option value="">— بدون دسترسی —</option>
+          <% opts.forEach(function (l) { %><option value="<%= l.id %>" <%= cur[r.id] === l.id ? 'selected' : '' %>><%= l.name %></option><% }) %>
+        </select></td></tr>
+      <% }) %>
+    </table></div>
+    <% if (canAccess && emp.status === 'active') { %><p><button class="btn">ذخیرهٔ فرم دسترسی</button></p><% } %>
+  </form>
+</div>
+
+<div class="card">
+  <h2>تاریخچهٔ دسترسی‌ها</h2>
+  <div class="table-wrap"><table>
+    <tr><th>منبع</th><th>سطح</th><th>اعطا</th><th>توسط</th><th>منشأ</th><th>لغو</th></tr>
+    <% history.forEach(function (h) { %>
+    <tr><td><%= h.resource_name %></td><td><%= h.level_name %></td><td><%= jdate(h.granted_at) %></td><td><%= h.granted_by %></td>
+      <td><% if (h.ticket_id) { %><a href="/tickets/<%= h.ticket_id %>">تیکت <%= h.ticket_id %></a><% } else { %>دستی<% } %></td>
+      <td><% if (h.revoked_at) { %><%= jdate(h.revoked_at) %><% } else { %><span class="badge ok">فعال</span><% } %></td></tr>
+    <% }) %>
+    <% if (!history.length) { %><tr><td colspan="6" class="muted">سابقه‌ای نیست.</td></tr><% } %>
+  </table></div>
+</div>
+<%- include('../partials/foot') %>

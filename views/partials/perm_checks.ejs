@@ -1,0 +1,8 @@
+<% permGroups(PERMS.filter(function (p) { return !p.adminOnly; })).forEach(function (g) { %>
+<fieldset class="permgroup" <%= locals.disabled ? 'disabled' : '' %>>
+  <legend><%= g[0] %></legend>
+  <% g[1].forEach(function (p) { %>
+  <label class="chk"><input type="checkbox" name="perm" value="<%= p.key %>" <%= selected.includes(p.key) ? 'checked' : '' %>> <%= p.label %></label>
+  <% }) %>
+</fieldset>
+<% }) %>

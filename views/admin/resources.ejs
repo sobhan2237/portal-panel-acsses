@@ -1,0 +1,39 @@
+<%- include('../partials/head', { title: 'منابع' }) %>
+<h1>منابع / سیستم‌ها</h1>
+<div class="card">
+  <h2>افزودن منبع</h2>
+  <form method="post" action="/admin/resources">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="grid g2">
+      <div><label>نام منبع *</label><input type="text" name="name" required maxlength="80"></div>
+      <div><label>دسته</label><input type="text" name="category" maxlength="50"></div>
+      <div><label>توضیح</label><input type="text" name="description" maxlength="300"></div>
+    </div>
+    <label>سطوح پشتیبانی‌شده (حداقل یکی)</label>
+    <div class="lvlist">
+      <% levels.forEach(function (l) { %><label class="chk"><input type="checkbox" name="lv_<%= l.id %>"> <%= l.name %></label><% }) %>
+    </div>
+    <p><button class="btn">افزودن</button></p>
+  </form>
+</div>
+<% rows.forEach(function (r) { const set = links[r.id] || new Set(); %>
+<details>
+  <summary><%= r.name %> <span class="muted small">— <%= r.category || 'بدون دسته' %> — <%= r.n %> دسترسی فعال</span>
+    <% if (!r.active) { %><span class="badge muted">غیرفعال</span><% } %></summary>
+  <form method="post" action="/admin/resources/<%= r.id %>">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="grid g2">
+      <div><label>نام</label><input type="text" name="name" value="<%= r.name %>" required></div>
+      <div><label>دسته</label><input type="text" name="category" value="<%= r.category %>"></div>
+      <div><label>توضیح</label><input type="text" name="description" value="<%= r.description %>"></div>
+      <div><label class="chk"><input type="checkbox" name="active" <%= r.active ? 'checked' : '' %>> فعال (قابل درخواست)</label></div>
+    </div>
+    <label>سطوح پشتیبانی‌شده</label>
+    <div class="lvlist">
+      <% levels.forEach(function (l) { %><label class="chk"><input type="checkbox" name="lv_<%= l.id %>" <%= set.has(l.id) ? 'checked' : '' %>> <%= l.name %></label><% }) %>
+    </div>
+    <p><button class="btn sm">ذخیره</button></p>
+  </form>
+</details>
+<% }) %>
+<%- include('../partials/foot') %>

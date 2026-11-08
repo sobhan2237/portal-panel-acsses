@@ -1,0 +1,14 @@
+<%- include('../partials/head', { title: 'گزارش رویدادها' }) %>
+<h1>گزارش رویدادها (Audit Log)</h1>
+<div class="card table-wrap"><table>
+  <tr><th>زمان</th><th>کاربر</th><th>رویداد</th><th>جزئیات</th><th>IP</th></tr>
+  <% rows.forEach(function (r) { %>
+  <tr><td><%= jdate(r.ts) %></td><td class="ltr"><%= r.actor %></td><td><%= r.action %></td><td><%= r.detail %></td><td class="ltr"><%= r.ip %></td></tr>
+  <% }) %>
+  <% if (!rows.length) { %><tr><td colspan="5" class="muted">رویدادی نیست.</td></tr><% } %>
+</table></div>
+<p class="row">
+  <% if (page > 1) { %><a class="btn sec sm" href="/admin/audit?page=<%= page - 1 %>">جدیدتر</a><% } %>
+  <% if (rows.length === 100) { %><a class="btn sec sm" href="/admin/audit?page=<%= page + 1 %>">قدیمی‌تر</a><% } %>
+</p>
+<%- include('../partials/foot') %>

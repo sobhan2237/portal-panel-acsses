@@ -1,0 +1,27 @@
+<%- include('../partials/head', { title: 'داشبورد' }) %>
+<h1>داشبورد مدیریت</h1>
+<div class="grid g4 mb">
+  <div class="stat"><b><%= stats.employees %></b><span>کارمند فعال</span></div>
+  <div class="stat"><b><%= stats.grants %></b><span>دسترسی فعال</span></div>
+  <div class="stat"><b><%= stats.openTickets %></b><span>تیکت در انتظار</span></div>
+  <div class="stat"><b><%= stats.resources %></b><span>منبع تعریف‌شده</span></div>
+</div>
+<% if (can('tickets.view')) { %>
+<div class="card">
+  <div class="row between"><h2>تیکت‌های در انتظار بررسی</h2><a href="/admin/tickets">همهٔ تیکت‌ها</a></div>
+  <% if (tickets.length) { %>
+  <div class="table-wrap"><table>
+    <tr><th>#</th><th>کارمند</th><th>منبع</th><th>سطح</th><th>تاریخ</th><th></th></tr>
+    <% tickets.forEach(function (t) { %>
+    <tr><td><%= t.id %></td><td><%= t.full_name %></td><td><%= t.resource_name %></td><td><%= t.level_name %></td>
+      <td><%= jdate(t.created_at) %></td><td><a class="btn sm" href="/tickets/<%= t.id %>">بررسی</a></td></tr>
+    <% }) %>
+  </table></div>
+  <% } else { %><p class="muted">تیکت بازی وجود ندارد.</p><% } %>
+</div>
+<% } %>
+<div class="row">
+  <% if (can('employees.edit')) { %><a class="btn" href="/admin/employees/new">+ کارمند جدید</a><% } %>
+  <% if (can('export.run')) { %><a class="btn sec" href="/admin/export.csv">خروجی CSV ماتریس دسترسی</a><% } %>
+</div>
+<%- include('../partials/foot') %>
